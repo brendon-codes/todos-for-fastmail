@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>To Dos for Fastmail - Settings</title>
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <main class="card">
+      <header class="head">
+        <img src="icons/icon-48.png" width="32" height="32" alt="" />
+        <div>
+          <h1>To Dos for Fastmail</h1>
+          <p class="byline">
+            By
+            <a href="https://aphex.io/?f=tdff" target="_blank" rel="noopener noreferrer">Aphex Creations</a>
+          </p>
+          <p class="sub">Unofficial, not affiliated with Fastmail.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="connect-h">
+        <h2 id="connect-h">Connect</h2>
+        <ol class="steps">
+          <li>In Fastmail, open <strong>Settings &rarr; Privacy &amp; Security</strong>.</li>
+          <li>
+            Under <strong>Connected apps &amp; API tokens</strong>, choose
+            <strong>Manage app passwords and access</strong>, then <strong>New app password</strong>.
+          </li>
+          <li>
+            Name it "To Dos for Fastmail" and give it <strong>Calendars (CalDAV)</strong> access only, with full (not
+            read-only) access. Generate it and copy the password (Fastmail shows it once).
+          </li>
+        </ol>
+        <p class="help">
+          Need help? See
+          <a href="https://www.fastmail.help/hc/en-us/articles/360058752854" target="_blank" rel="noopener noreferrer"
+            >Fastmail's app password guide</a
+          >. Basic plans do not include CalDAV access.
+        </p>
+        <form id="creds" autocomplete="off" novalidate>
+          <label class="field">
+            <span class="label">Fastmail login email</span>
+            <input id="username" class="input" type="email" autocomplete="off" spellcheck="false" required />
+          </label>
+          <label class="field">
+            <span class="label">App password</span>
+            <span class="pw">
+              <input id="password" class="input" type="password" autocomplete="off" spellcheck="false" required />
+              <button
+                id="toggle-pw"
+                class="eye"
+                type="button"
+                aria-label="Show password"
+                aria-pressed="false"
+                title="Show password"
+              >
+                <svg
+                  class="eye-open"
+                  viewBox="0 0 20 20"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M1.8 10S4.8 4.5 10 4.5 18.2 10 18.2 10 15.2 15.5 10 15.5 1.8 10 1.8 10z" />
+                  <circle cx="10" cy="10" r="2.6" />
+                </svg>
+                <svg
+                  class="eye-closed"
+                  viewBox="0 0 20 20"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                  hidden
+                >
+                  <path d="M3 3l14 14" />
+                  <path d="M8.2 4.7A8.6 8.6 0 0 1 10 4.5c5.2 0 8.2 5.5 8.2 5.5a14 14 0 0 1-2.6 3.3" />
+                  <path d="M5.3 6.3A14 14 0 0 0 1.8 10s3 5.5 8.2 5.5a8 8 0 0 0 3.7-.9" />
+                  <path d="M8.2 8.3a2.6 2.6 0 0 0 3.5 3.5" />
+                </svg>
+              </button>
+            </span>
+          </label>
+          <div class="actions">
+            <button id="test" class="btn" type="button">Test connection</button>
+            <button id="save" class="btn btn-cta" type="submit">Save</button>
+            <button id="disconnect" class="btn btn-danger" type="button" hidden>Disconnect</button>
+          </div>
+          <p id="result" class="result" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section aria-labelledby="about-h">
+        <h2 id="about-h">About</h2>
+        <p>Version <span id="version"></span>.</p>
+        <p>
+          Credentials are stored only in this browser profile and sent only to Fastmail: caldav.fastmail.com for your
+          to-dos. When you test or save, they are also tried once against carddav.fastmail.com and myfiles.fastmail.com,
+          only to confirm the password cannot reach your contacts or files. No analytics or telemetry.
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html class="t-light" data-sidebar="open" lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fastmail (test shell)</title>
+    <!-- Captured Fastmail theme tokens (subset), see PLAN.md section 11.1. -->
+    <style>
+      :root.t-light {
+        --theme-color-accent-100: #0067b9;
+        --theme-color-accent-10: #e6f0f8;
+        --ui-page-color-bg: #fff;
+        --ui-page-color-bg-backdrop: #f4f5f5;
+        --ui-page-color-bg-hover: #f4f5f5;
+        --ui-page-color-fg: #1b1e20;
+        --ui-page-color-fg-subtle: #5b646c;
+        --ui-page-color-fg-action: #0067b9;
+        --ui-page-color-border-subtle: #e9ebee;
+        --ui-button-cta-color-bg: #0067b9;
+        --ui-button-cta-color-fg: #f4f5f5;
+      }
+      :root.t-dark {
+        --theme-color-accent-100: #69b3e7;
+        --theme-color-accent-10: #2b3c48;
+        --ui-page-color-bg: #1b1e20;
+        --ui-page-color-bg-backdrop: #121416;
+        --ui-page-color-bg-hover: #2d3236;
+        --ui-page-color-fg: #d6d8da;
+        --ui-page-color-fg-subtle: #999ea3;
+        --ui-page-color-fg-action: #69b3e7;
+        --ui-page-color-border-subtle: #2d3236;
+        --ui-button-cta-color-bg: #69b3e7;
+        --ui-button-cta-color-fg: #1b1e20;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/20px system-ui,
+          sans-serif;
+        background: var(--ui-page-color-bg);
+        color: var(--ui-page-color-fg);
+        display: flex;
+        height: 100vh;
+      }
+      .v-AppSwitcher {
+        display: flex;
+        flex-direction: column;
+        width: 48px;
+        background: var(--ui-page-color-bg-backdrop);
+      }
+      .u-flex-1 {
+        flex: 1;
+      }
+      main {
+        flex: 1;
+        padding: 16px;
+      }
+      .v-ContextualSidebar {
+        display: flex;
+        flex-direction: column;
+        width: 420px;
+        border-left: 1px solid var(--ui-page-color-border-subtle);
+      }
+      .v-Toolbar {
+        display: flex;
+        align-items: center;
+        height: 48px;
+        flex: none;
+      }
+      /* Fastmail's .v-PushSelect rules, captured from app.fastmail.com on 2026-10-15. */
+      .v-PushSelect {
+        display: flex;
+        padding: 1px 0;
+        pointer-events: none;
+        user-select: none;
+        white-space: nowrap;
+      }
+      .v-PushSelect,
+      .v-PushSelect-option {
+        flex: 0 1 auto;
+        height: 100%;
+        overflow: hidden;
+        position: relative;
+      }
+      .v-PushSelect-option {
+        color: var(--ui-page-color-fg-subtle);
+        cursor: pointer;
+        margin: 0 1px;
+        padding: 0 11px;
+        pointer-events: all;
+        flex-basis: 100%;
+        max-width: fit-content;
+        display: flex;
+        align-items: center;
+      }
+      .v-PushSelect-text {
+        display: inline-grid;
+        justify-items: center;
+        vertical-align: top;
+      }
+      .v-PushSelect-text::after,
+      .v-PushSelect-text > span {
+        grid-area: 1 / 1;
+      }
+      .v-PushSelect-text::after {
+        content: attr(data-text);
+        font-weight: 700;
+        opacity: 0;
+      }
+      .is-selected > .v-PushSelect-text > span {
+        opacity: 0;
+      }
+      .is-selected > .v-PushSelect-text::after {
+        opacity: 1;
+      }
+      .v-PushSelect-option.is-selected {
+        color: inherit;
+        cursor: default;
+      }
+      .v-PushSelect-indicator {
+        pointer-events: none;
+        position: absolute;
+      }
+      .v-PushSelect-indicator::after {
+        background: var(--ui-page-color-fg-action);
+        bottom: 0;
+        content: "";
+        height: 2px;
+        left: 11px;
+        position: absolute;
+        right: 11px;
+      }
+      .v-PushSelect-input {
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+      }
+      .u-flex-auto {
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+      .v-Page {
+        height: 100%;
+        padding: 12px;
+        box-sizing: border-box;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Mirrors Fastmail's app rail and contextual sidebar (captured 2026-10-15), no account data. -->
+    <div class="v-AppSwitcher">
+      <a class="is-selected is-active v-Button" data-app="mail" href="/mail/">M</a>
+      <a class="v-Button" data-app="contacts" href="/contacts/">C</a>
+      <a class="v-Button" data-app="calendar" href="/calendar/">K</a>
+      <span class="u-flex-1"></span>
+      <button id="show-sidebar" class="v-Button has-icon" type="button">
+        <svg class="u-standardicon v-Icon i-showsidebar" viewBox="0 0 24 24"></svg>
+        <span class="label">Show sidebar</span>
+      </button>
+    </div>
+    <main>
+      <h1>Inbox</h1>
+      <input id="search" placeholder="Search" />
+    </main>
+    <template id="sidebar-tpl">
+      <div class="v-ContextualSidebar is-inline">
+        <div class="v-Toolbar">
+          <div class="v-PushSelect" role="tablist">
+            <span class="v-PushSelect-indicator"></span>
+            <label class="v-PushSelect-option is-selected" role="tab" aria-selected="true" tabindex="0"
+              ><span class="v-PushSelect-text" data-text="Calendar"><span>Calendar</span></span
+              ><input class="v-PushSelect-input" type="radio" name="v1-radio" tabindex="-1"
+            /></label>
+            <label class="v-PushSelect-option" role="tab" aria-selected="false" tabindex="-1"
+              ><span class="v-PushSelect-text" data-text="People"><span>People</span></span
+              ><input class="v-PushSelect-input" type="radio" name="v1-radio" tabindex="-1"
+            /></label>
+            <label class="v-PushSelect-option" role="tab" aria-selected="false" tabindex="-1"
+              ><span class="v-PushSelect-text" data-text="Attachments"><span>Attachments</span></span
+              ><input class="v-PushSelect-input" type="radio" name="v1-radio" tabindex="-1"
+            /></label>
+          </div>
+          <span class="u-flex-1"></span>
+          <button id="close-sidebar" class="v-Button has-icon" type="button">
+            <span class="label">Close</span>
+          </button>
+        </div>
+        <div class="u-flex-auto"><div class="v-Page" id="fm-page">Calendar</div></div>
+        <div class="v-SplitDivider"></div>
+      </div>
+    </template>
+    <script>
+      // Spy for Fastmail-style global single-key shortcuts.
+      window.fmtKeys = [];
+      document.addEventListener("keydown", (e) => {
+        window.fmtKeys.push(e.key);
+      });
+
+      // Minimal stand-in for Fastmail's sidebar behaviour (delegated handlers, like Overture).
+      const placeIndicator = (opt) => {
+        const ind = opt.parentElement.querySelector(".v-PushSelect-indicator");
+        ind.setAttribute("style", `left: ${opt.offsetLeft}px; top: 1px; width: ${opt.offsetWidth}px; height: 46px;`);
+      };
+      const openSidebar = () => {
+        if (document.querySelector(".v-ContextualSidebar")) return;
+        const el = document.getElementById("sidebar-tpl").content.firstElementChild.cloneNode(true);
+        document.body.appendChild(el);
+        placeIndicator(el.querySelector(".v-PushSelect-option.is-selected"));
+      };
+      document.addEventListener("click", (e) => {
+        const opt = e.target.closest(".v-PushSelect-option");
+        if (opt && !opt.hasAttribute("data-fmt-tab")) {
+          for (const o of opt.parentElement.querySelectorAll(".v-PushSelect-option")) {
+            if (o.hasAttribute("data-fmt-tab")) continue;
+            const on = o === opt;
+            o.classList.toggle("is-selected", on);
+            o.setAttribute("aria-selected", String(on));
+          }
+          placeIndicator(opt);
+          document.getElementById("fm-page").textContent = opt.textContent.trim();
+        }
+        if (e.target.closest("#close-sidebar")) document.querySelector(".v-ContextualSidebar")?.remove();
+        if (e.target.closest("#show-sidebar")) openSidebar();
+      });
+      const mode = document.documentElement.dataset.sidebar;
+      if (mode === "none") document.getElementById("show-sidebar").remove();
+      if (mode === "open") openSidebar();
+    </script>
+  </body>
+</html>

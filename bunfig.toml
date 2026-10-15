@@ -1,0 +1,7 @@
+[install]
+exact = true
+
+[test]
+root = "tests/unit"
+coverageThreshold = { lines = 0.9, functions = 0.9 }
+coverageSkipTestFiles = true

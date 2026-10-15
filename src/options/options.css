@@ -1,0 +1,234 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  color-scheme: light;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 40px 16px;
+  background: var(--fmt-bg-backdrop);
+  color: var(--fmt-fg);
+  font: 14px/20px var(--fmt-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--fmt-fg-action);
+}
+
+.card {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 28px;
+  background: var(--fmt-bg);
+  border: 1px solid var(--fmt-border-subtle);
+  border-radius: 8px;
+  box-shadow: var(--fmt-shadow);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+}
+.byline {
+  margin: 0;
+  font-size: 14px;
+}
+.byline a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.byline a:hover {
+  color: var(--fmt-fg-action);
+}
+.sub {
+  margin: 0;
+  color: var(--fmt-fg-subtle);
+  font-size: 13px;
+}
+section {
+  padding: 20px 0 4px;
+  border-top: 1px solid var(--fmt-border-subtle);
+  margin-top: 16px;
+}
+h2 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+.steps {
+  margin: 0 0 8px;
+  padding-left: 20px;
+}
+.help {
+  margin: 0 0 16px;
+  color: var(--fmt-fg-subtle);
+  font-size: 13px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 12px;
+}
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fmt-fg-subtle);
+}
+.input {
+  display: block;
+  width: 100%;
+  height: var(--fmt-control-h);
+  padding: 5px 8px;
+  border: 1px solid var(--fmt-input-border);
+  border-radius: var(--fmt-radius);
+  background: var(--fmt-input-bg);
+  color: var(--fmt-fg);
+  font: inherit;
+  outline: none;
+}
+.input:hover {
+  border-color: var(--fmt-input-border-hover);
+}
+.input:focus {
+  border-color: var(--fmt-input-focus-border);
+  box-shadow: 0 0 0 2px var(--fmt-input-focus-outline);
+}
+.pw {
+  position: relative;
+  display: block;
+}
+.pw .input {
+  padding-right: 40px;
+}
+.eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: var(--fmt-control-h);
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--fmt-radius) var(--fmt-radius) 0;
+  background: none;
+  color: var(--fmt-fg-subtle);
+  cursor: pointer;
+}
+.eye:hover {
+  color: var(--fmt-fg);
+}
+.eye:focus-visible {
+  outline: 2px solid var(--fmt-input-focus-outline);
+  outline-offset: -2px;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.check-field input {
+  accent-color: var(--fmt-accent);
+  width: 16px;
+  height: 16px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spacer {
+  flex: 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--fmt-control-h);
+  padding: 0 12px;
+  border: 1px solid var(--fmt-border-medium);
+  border-radius: var(--fmt-radius);
+  background: var(--fmt-bg);
+  color: var(--fmt-subtle-fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--fmt-subtle-bg-hover);
+  color: var(--fmt-subtle-fg-hover);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--fmt-input-focus-outline);
+  outline-offset: 1px;
+}
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-cta {
+  border-color: transparent;
+  background: var(--fmt-cta-bg);
+  color: var(--fmt-cta-fg);
+}
+.btn-cta:hover {
+  background: var(--fmt-cta-bg-hover);
+  color: var(--fmt-cta-fg);
+}
+.btn-danger {
+  color: var(--fmt-danger-fg);
+}
+.btn-danger:hover {
+  color: var(--fmt-danger-fg);
+}
+
+.result {
+  min-height: 20px;
+  margin: 12px 0 0;
+}
+.result.ok {
+  color: var(--fmt-success-fg);
+}
+.result.err {
+  color: var(--fmt-critical-fg);
+}
+
+kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--fmt-border);
+  border-radius: 4px;
+  background: var(--fmt-bg-backdrop);
+  font:
+    12px/18px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}

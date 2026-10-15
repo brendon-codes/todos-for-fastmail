@@ -1,0 +1,94 @@
+/*
+ * Internal design tokens. Each maps to a Fastmail CSS custom property (inherited from
+ * the page into the shadow tree) with the captured light value as fallback.
+ * Components use only --fmt-* names.
+ */
+:host,
+:root {
+  --fmt-accent: var(--theme-color-accent-100, #0067b9);
+  --fmt-accent-soft: var(--theme-color-accent-10, #e6f0f8);
+  --fmt-bg: var(--ui-page-color-bg, #fff);
+  --fmt-bg-backdrop: var(--ui-page-color-bg-backdrop, #f4f5f5);
+  --fmt-bg-hover: var(--ui-page-color-bg-hover, #f4f5f5);
+  --fmt-bg-active: var(--ui-page-color-bg-active, #eaebec);
+  --fmt-bg-selected: var(--ui-page-color-bg-selected, #e6f0f8);
+  --fmt-fg: var(--ui-page-color-fg, #1b1e20);
+  --fmt-fg-subtle: var(--ui-page-color-fg-subtle, #5b646c);
+  --fmt-fg-vsubtle: var(--ui-page-color-fg-vsubtle, #848b91);
+  --fmt-fg-action: var(--ui-page-color-fg-action, #0067b9);
+  --fmt-fg-inverse: var(--ui-page-color-fg-inverse, #f4f5f5);
+  --fmt-border: var(--ui-page-color-border, #c1c5c8);
+  --fmt-border-medium: var(--ui-page-color-border-medium, #d6d8da);
+  --fmt-border-subtle: var(--ui-page-color-border-subtle, #e9ebee);
+  --fmt-shadow: var(--ui-page-shadow, 0 2px 10px rgba(0, 0, 0, 0.1), 0 1px 20px rgba(0, 0, 0, 0.1));
+  --fmt-cta-bg: var(--ui-button-cta-color-bg, #0067b9);
+  --fmt-cta-bg-hover: var(--ui-button-cta-color-bg-hover, #0360aa);
+  --fmt-cta-fg: var(--ui-button-cta-color-fg, #f4f5f5);
+  --fmt-subtle-fg: var(--ui-button-subtle-color-fg, #47515a);
+  --fmt-subtle-fg-hover: var(--ui-button-subtle-color-fg-hover, #2d3236);
+  --fmt-subtle-bg-hover: var(--ui-button-subtle-color-bg-hover, rgba(51, 62, 72, 0.05));
+  --fmt-subtle-bg-active: var(--ui-button-subtle-color-bg-active, rgba(51, 62, 72, 0.1));
+  --fmt-danger-fg: var(--ui-button-danger-color-fg, #b9031f);
+  --fmt-input-bg: var(--ui-input-color-bg, #fff);
+  --fmt-input-border: var(--ui-input-color-border, #c1c5c8);
+  --fmt-input-border-hover: var(--ui-input-color-border-hover, #848b91);
+  --fmt-input-focus-border: var(--ui-input-focused-color-border, #0067b9);
+  --fmt-input-focus-outline: var(--ui-input-focused-color-outline, #69b3e7);
+  --fmt-input-on-bg: var(--ui-input-activated-color-bg, #0067b9);
+  --fmt-input-on-fg: var(--ui-input-activated-color-fg, #fff);
+  --fmt-critical-fg: var(--ui-critical-color-fg, #b9031f);
+  --fmt-critical-bg: var(--ui-critical-color-bg, #fbf2f4);
+  --fmt-success-fg: var(--ui-success-color-fg, #147b33);
+  --fmt-warning-fg: var(--ui-warning-color-fg, #ffc107);
+  --fmt-warning-fg-strong: var(--ui-warning-color-fg-strong, #6a311c);
+  --fmt-info-fg: var(--ui-informative-color-fg, #0067b9);
+  --fmt-info-bg: var(--ui-informative-color-bg, #f2f7fb);
+  --fmt-icon: var(--ui-icon-color-stroke, #333e48);
+  --fmt-font:
+    "Proxima Nova", system-ui, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", -apple-system, Arial, sans-serif;
+  --fmt-radius: 6px;
+  --fmt-control-h: 32px;
+}
+
+:host([data-theme="dark"]),
+:root[data-theme="dark"] {
+  --fmt-accent: var(--theme-color-accent-100, #69b3e7);
+  --fmt-accent-soft: var(--theme-color-accent-10, #2b3c48);
+  --fmt-bg: var(--ui-page-color-bg, #1b1e20);
+  --fmt-bg-backdrop: var(--ui-page-color-bg-backdrop, #121416);
+  --fmt-bg-hover: var(--ui-page-color-bg-hover, #2d3236);
+  --fmt-bg-active: var(--ui-page-color-bg-active, #373c41);
+  --fmt-bg-selected: var(--ui-page-color-bg-selected, #2b3c48);
+  --fmt-fg: var(--ui-page-color-fg, #d6d8da);
+  --fmt-fg-subtle: var(--ui-page-color-fg-subtle, #999ea3);
+  --fmt-fg-vsubtle: var(--ui-page-color-fg-vsubtle, #848b91);
+  --fmt-fg-action: var(--ui-page-color-fg-action, #69b3e7);
+  --fmt-fg-inverse: var(--ui-page-color-fg-inverse, #1b1e20);
+  --fmt-border: var(--ui-page-color-border, #47515a);
+  --fmt-border-medium: var(--ui-page-color-border-medium, #373c41);
+  --fmt-border-subtle: var(--ui-page-color-border-subtle, #2d3236);
+  --fmt-shadow: var(--ui-page-shadow, 0 3px 12px rgba(0, 0, 0, 0.7));
+  --fmt-cta-bg: var(--ui-button-cta-color-bg, #69b3e7);
+  --fmt-cta-bg-hover: var(--ui-button-cta-color-bg-hover, #71b7e8);
+  --fmt-cta-fg: var(--ui-button-cta-color-fg, #1b1e20);
+  --fmt-subtle-fg: var(--ui-button-subtle-color-fg, #adb1b5);
+  --fmt-subtle-fg-hover: var(--ui-button-subtle-color-fg-hover, #c1c5c8);
+  --fmt-subtle-bg-hover: var(--ui-button-subtle-color-bg-hover, hsla(210, 5%, 92%, 0.1));
+  --fmt-subtle-bg-active: var(--ui-button-subtle-color-bg-active, hsla(210, 5%, 92%, 0.15));
+  --fmt-danger-fg: var(--ui-button-danger-color-fg, #e39aa5);
+  --fmt-input-bg: var(--ui-input-color-bg, #1b1e20);
+  --fmt-input-border: var(--ui-input-color-border, #5b646c);
+  --fmt-input-border-hover: var(--ui-input-color-border-hover, #848b91);
+  --fmt-input-focus-border: var(--ui-input-focused-color-border, #0067b9);
+  --fmt-input-focus-outline: var(--ui-input-focused-color-outline, #a5d1f0);
+  --fmt-input-on-bg: var(--ui-input-activated-color-bg, #69b3e7);
+  --fmt-input-on-fg: var(--ui-input-activated-color-fg, #1b1e20);
+  --fmt-critical-fg: var(--ui-critical-color-fg, #dc818f);
+  --fmt-critical-bg: var(--ui-critical-color-bg, #3b1017);
+  --fmt-success-fg: var(--ui-success-color-fg, #8abd99);
+  --fmt-warning-fg: var(--ui-warning-color-fg, #ffe083);
+  --fmt-warning-fg-strong: var(--ui-warning-color-fg-strong, #ffecb4);
+  --fmt-info-fg: var(--ui-informative-color-fg, #b4d9f3);
+  --fmt-info-bg: var(--ui-informative-color-bg, #0f273b);
+  --fmt-icon: var(--ui-icon-color-stroke, #fff);
+}

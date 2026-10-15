@@ -1,0 +1,21 @@
+# Local git hooks. Install once per clone: `lefthook install`.
+# Uses the global tools listed in AGENTS.md (bun, oxfmt, oxlint, oxlint-tsgolint, lefthook).
+
+pre-commit:
+  parallel: true
+  jobs:
+    - name: format
+      glob: "*.{ts,json,jsonc,md,css,html,yml,yaml}"
+      run: oxfmt {staged_files}
+      stage_fixed: true
+    - name: lint
+      glob: "*.ts"
+      run: oxlint --type-aware --deny-warnings {staged_files}
+    - name: typecheck
+      glob: "*.ts"
+      run: bun run typecheck
+
+pre-push:
+  jobs:
+    - name: check
+      run: bun run check

@@ -1,0 +1,11 @@
+dist/
+dist-e2e/
+artifacts/
+node_modules/
+playwright-report/
+test-results/
+coverage/
+*.zip
+.worktrees/
+.env
+.env.*
