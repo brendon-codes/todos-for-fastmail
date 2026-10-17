@@ -88,7 +88,7 @@ test("renders sections, order, labels and safe text", async ({ fastmail }) => {
   // Child renders indented right below its parent.
   const titles = await p.section("nodue").locator(".row-title").allTextContents();
   expect(titles.indexOf("Child thing")).toBe(titles.indexOf("Someday thing") + 1);
-  await expect(p.row("Child thing")).toHaveAttribute("style", /padding-left:36px/u);
+  await expect(p.row("Child thing")).toHaveAttribute("style", /padding-left:40px/u);
   await expect(p.row("Someday thing").locator(".icon-notes")).toHaveCount(1);
   // Completed is collapsed by default.
   await expect(p.section("completed").locator(".section-toggle")).toHaveText("Completed (1)");

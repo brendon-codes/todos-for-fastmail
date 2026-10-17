@@ -15,8 +15,8 @@ export interface RowContext {
   onToggle: (t: Todo) => void;
   onEdit: (t: Todo) => void;
   onDelete: (t: Todo) => void;
-  /** Present when the row can be dragged to a new position. */
-  onDragStart?: ((e: PointerEvent, handle: HTMLElement) => void) | undefined;
+  /** Present when the row can be dragged to a new position: by any part of it except its buttons. */
+  onDragStart?: ((e: PointerEvent, row: HTMLElement) => void) | undefined;
 }
 
 const PRIORITY_LABEL = {
@@ -118,17 +118,14 @@ export function renderRow(t: Todo, ctx: RowContext): HTMLLIElement {
     onDragStart === undefined
       ? null
       : h("span", { class: "drag-handle", title: S.dragToReorder, "aria-hidden": "true" }, icon("grip", 16));
-  handle?.addEventListener("pointerdown", (e) => {
-    onDragStart?.(e, handle);
-  });
 
-  return h(
+  const row = h(
     "li",
     {
       class: `row${ctx.checked ? " done" : ""}${ctx.pending ? " pending" : ""}`,
       role: "listitem",
       "aria-label": title,
-      style: ctx.depth > 0 ? `padding-left:${12 + ctx.depth * 24}px` : undefined,
+      style: ctx.depth > 0 ? `padding-left:${16 + ctx.depth * 24}px` : undefined,
       dataset: { href: t.href },
     },
     handle,
@@ -136,4 +133,11 @@ export function renderRow(t: Todo, ctx: RowContext): HTMLLIElement {
     main,
     actions,
   );
+  if (onDragStart !== undefined) {
+    row.addEventListener("pointerdown", (e) => {
+      if (e.target instanceof Element && e.target.closest("button") !== null) return;
+      onDragStart(e, row);
+    });
+  }
+  return row;
 }

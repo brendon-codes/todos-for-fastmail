@@ -4,14 +4,20 @@ import { expect, localDate, openPanel, panel, test } from "./fixtures.ts";
 
 const LIST = "/dav/calendars/user/e2e@example.test/todos/";
 
-/** Drags `source` by its handle to just inside the top or bottom edge of `target`. */
-async function dragRow(page: Page, source: Locator, target: Locator, edge: "top" | "bottom"): Promise<void> {
+/** Drags `source` by its handle (or another part of it) to just inside the top or bottom edge of `target`. */
+async function dragRow(
+  page: Page,
+  source: Locator,
+  target: Locator,
+  edge: "top" | "bottom",
+  grip = ".drag-handle",
+): Promise<void> {
   await source.hover();
-  const handle = await source.locator(".drag-handle").boundingBox();
+  const from = await source.locator(grip).boundingBox();
   const to = await target.boundingBox();
-  if (handle === null || to === null) throw new Error("row not visible");
-  const x = handle.x + handle.width / 2;
-  await page.mouse.move(x, handle.y + handle.height / 2);
+  if (from === null || to === null) throw new Error("row not visible");
+  const x = from.x + Math.min(from.width / 2, 20);
+  await page.mouse.move(x, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(x, edge === "top" ? to.y + 2 : to.y + to.height - 2, { steps: 8 });
   await page.mouse.up();
@@ -84,6 +90,30 @@ test.describe("without sort orders", () => {
     await p.row("Charlie").locator(".drag-handle").click();
     await expect(p.section("nodue").locator(".row-title")).toHaveText(["Alpha", "Bravo", "Bravo child", "Charlie"]);
     await expect(p.root.locator(".editor")).toHaveCount(0);
+    expect(mock.requestsFor("PUT")).toHaveLength(0);
+  });
+
+  test("the title is a drag handle too; a drag does not open the editor", async ({ fastmail, mock }) => {
+    await openPanel(fastmail);
+    const p = panel(fastmail);
+    const titles = p.section("nodue").locator(".row-title");
+    await dragRow(fastmail, p.row("Charlie"), p.row("Alpha"), "top", ".row-title");
+    await expect(titles).toHaveText(["Charlie", "Alpha", "Bravo", "Bravo child"]);
+    await expect.poll(() => mock.requestsFor("PUT").length).toBe(3);
+    await expect(p.root.locator(".editor")).toHaveCount(0);
+    // A plain click on the title still opens the editor.
+    await p.row("Alpha").locator(".row-title").click();
+    await expect(p.root.locator(".editor")).toHaveCount(1);
+  });
+
+  test("the checkbox and action buttons do not start a drag", async ({ fastmail, mock }) => {
+    await openPanel(fastmail);
+    const p = panel(fastmail);
+    const titles = p.section("nodue").locator(".row-title");
+    await dragRow(fastmail, p.row("Charlie"), p.row("Alpha"), "top", ".check");
+    await dragRow(fastmail, p.row("Charlie"), p.row("Alpha"), "top", "button[aria-label='Edit']");
+    await expect(titles).toHaveText(["Alpha", "Bravo", "Bravo child", "Charlie"]);
+    await expect(p.row("Charlie")).not.toHaveClass(/drag-source/u);
     expect(mock.requestsFor("PUT")).toHaveLength(0);
   });
 

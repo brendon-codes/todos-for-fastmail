@@ -2,8 +2,8 @@ import type { Row } from "../../lib/todos/grouping.ts";
 import { blockEnd, insertionIndex, siblingIndices } from "../../lib/todos/ordering.ts";
 import type { Todo } from "../../shared/types.ts";
 
-/** Pointer travel before a press on the handle becomes a drag. */
-const THRESHOLD_PX = 4;
+/** Pointer travel before a press on a row becomes a drag; shorter presses stay clicks. */
+const THRESHOLD_PX = 6;
 /** Distance from the scroller's top or bottom edge that scrolls it while dragging. */
 const EDGE_PX = 32;
 const MAX_SCROLL_PX = 14;
@@ -20,8 +20,8 @@ export interface RowDragDeps {
 }
 
 export interface RowDrag {
-  /** Starts tracking a press on a row's drag handle. `rows` are the rows of the handle's list, in order. */
-  readonly start: (e: PointerEvent, handle: HTMLElement, rows: readonly Row[], index: number) => void;
+  /** Starts tracking a press on a row. `rows` are the rows of the row's list, in order. */
+  readonly start: (e: PointerEvent, row: HTMLElement, rows: readonly Row[], index: number) => void;
   /** True while a press is being tracked; the panel holds off re-rendering the rows until it ends. */
   readonly active: () => boolean;
   /** Ends a drag without dropping. */
@@ -36,7 +36,7 @@ interface Block {
 
 interface DragSession {
   readonly win: Window;
-  readonly handle: HTMLElement;
+  readonly row: HTMLElement;
   readonly pointerId: number;
   readonly rows: readonly Row[];
   /** The element rendered for each row. */
@@ -63,6 +63,11 @@ const translate = (els: readonly HTMLElement[], dy: number): void => {
     if (dy === 0) el.style.removeProperty("transform");
     else el.style.transform = `translateY(${String(dy)}px)`;
   }
+};
+
+const swallowClick = (ev: Event): void => {
+  ev.stopPropagation();
+  ev.preventDefault();
 };
 
 /** Elements of the block led by `rows[index]`, with its scroll-content top and bottom. */
@@ -118,6 +123,8 @@ export function createRowDrag(deps: RowDragDeps): RowDrag {
       return;
     }
     if (!s.dragging) {
+      // Captured only once it is a drag, so a short press still clicks the element under it.
+      s.row.setPointerCapture(s.pointerId);
       for (const el of s.block) el.classList.add("drag-source");
       deps.host.classList.add("dragging");
       frame = requestAnimationFrame(autoScroll);
@@ -135,7 +142,7 @@ export function createRowDrag(deps: RowDragDeps): RowDrag {
     s.win.removeEventListener("pointerdown", onCancel, true);
     s.win.removeEventListener("pointercancel", onCancel, true);
     s.win.removeEventListener("blur", onCancel);
-    if (s.handle.hasPointerCapture(s.pointerId)) s.handle.releasePointerCapture(s.pointerId);
+    if (s.row.hasPointerCapture(s.pointerId)) s.row.releasePointerCapture(s.pointerId);
     deps.host.classList.remove("dragging");
     for (const el of s.els) el.classList.remove("drag-source");
     translate(s.els, 0);
@@ -146,9 +153,12 @@ export function createRowDrag(deps: RowDragDeps): RowDrag {
         s.to,
       );
     }
-    // After the current event: a press that ends a stale drag must reach its own handle before
-    // the rows are rebuilt.
+    // The click that follows a drag's release would open the editor of the row under it.
+    if (s.dragging) s.win.addEventListener("click", swallowClick, { capture: true, once: true });
+    // After the current event: a press that ends a stale drag must reach its own row before the
+    // rows are rebuilt, and that click is dispatched by then.
     s.win.setTimeout(() => {
+      s.win.removeEventListener("click", swallowClick, true);
       deps.onEnd();
     }, 0);
   }
@@ -164,20 +174,20 @@ export function createRowDrag(deps: RowDragDeps): RowDrag {
   return {
     active: () => session !== undefined,
     cancel: onCancel,
-    start: (e, handle, rows, index) => {
+    start: (e, row, rows, index) => {
       if (e.button !== 0) return;
       // A session still open here missed its release; end it rather than ignore the new press.
       finish(false);
-      const win = handle.ownerDocument.defaultView;
-      const list = handle.closest("ul");
+      const win = row.ownerDocument.defaultView;
+      const list = row.closest("ul");
       const els = list === null ? [] : [...list.children].filter((c) => c instanceof HTMLElement);
       const siblings = siblingIndices(rows, index);
       if (win === null || els.length !== rows.length || siblings.length < 2) return;
+      // No text selection while pressing; the click still fires.
       e.preventDefault();
-      // Capture keeps events coming when the pointer leaves the page, but it can fail to take
-      // (the button not counted as pressed), so listen on the window, where events from our
-      // shadow root still arrive.
-      handle.setPointerCapture(e.pointerId);
+      // Capture (taken when the drag starts) keeps events coming when the pointer leaves the page,
+      // but it can fail to take (the button not counted as pressed), so listen on the window,
+      // where events from our shadow root still arrive.
       win.addEventListener("pointermove", onMove, true);
       win.addEventListener("pointerup", onUp, true);
       // A press while a drag is open means its release was missed; registered during this
@@ -196,7 +206,7 @@ export function createRowDrag(deps: RowDragDeps): RowDrag {
         });
       session = {
         win,
-        handle,
+        row,
         pointerId: e.pointerId,
         rows,
         els,

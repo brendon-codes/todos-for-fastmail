@@ -148,6 +148,8 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
   /** True while sort-order writes from a drop are in flight; loads wait until they finish. */
   let reordering = false;
   let loadAfterReorder = false;
+  /** A render skipped the rows while a press on a row was being tracked. */
+  let rowsStale = false;
 
   const switcherDot = h("span", { class: "dot" });
   const switcherName = h("span", { class: "name" });
@@ -511,7 +513,8 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
     host: el,
     onDrop: (siblings, from, to) => void reorder(siblings, from, to),
     onEnd: () => {
-      render();
+      // Only when needed: re-rendering after a plain click would take focus from the editor it opened.
+      if (rowsStale) render();
     },
   });
 
@@ -655,8 +658,8 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
         onEdit: openEditor,
         onDelete: (t) => void deleteTodo(t),
         onDragStart: draggable
-          ? (e, handle) => {
-              drag.start(e, handle, visible, i);
+          ? (e, row) => {
+              drag.start(e, row, visible, i);
             }
           : undefined,
       });
@@ -737,8 +740,9 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
         : []),
     );
 
-    // A drag keeps references to the rows it moves; the drag's end renders again.
-    if (!drag.active()) {
+    // A press on a row keeps references to the rows it may move; its end renders if this skipped them.
+    rowsStale = drag.active();
+    if (!rowsStale) {
       const focus = captureFocus();
       body.replaceChildren(...bodyView(st));
       restoreFocus(focus);

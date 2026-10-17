@@ -362,7 +362,7 @@ select {
   align-items: flex-start;
   gap: 10px;
   min-height: 40px;
-  padding: 8px 12px;
+  padding: 8px 12px 8px 16px;
   outline: none;
   cursor: default;
 }
@@ -422,9 +422,10 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
+  /* Sits in the row's 16px left padding, clear of the checkbox; the negative margins cancel its width and the gap. */
+  width: 12px;
   height: 20px;
-  margin: 0 -12px;
+  margin: 0 -7px 0 -15px;
   color: var(--fmt-fg-vsubtle);
   cursor: grab;
   touch-action: none;

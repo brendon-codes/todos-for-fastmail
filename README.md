@@ -131,8 +131,9 @@ remain.
 ## Limitations
 
 - Recurring to-dos are shown and can be edited, but can't be marked complete yet.
-- Drag to-dos by the handle at the left of each row to reorder them within a section, among
-  to-dos with the same parent. The order is saved as `X-APPLE-SORT-ORDER`, which Apple Reminders
+- Drag a to-do by any part of its row except the checkbox and the edit and delete buttons (a grip
+  shows on hover) to reorder it within its section, among to-dos with the same parent. A plain
+  click still opens the editor. The order is saved as `X-APPLE-SORT-ORDER`, which Apple Reminders
   and Tasks.org also use, and ordered to-dos come before unordered ones in each section.
 - Not yet supported: creating subtasks, moving to-dos between lists, renaming or deleting lists, categories, search, reminders, natural-language dates, offline edits, and
   browsers other than Chromium-based ones.
