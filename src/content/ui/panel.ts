@@ -1,6 +1,7 @@
 import { groupTodos, isDone } from "../../lib/todos/grouping.ts";
 import type { Row, SectionId } from "../../lib/todos/grouping.ts";
 import { syncedLabel } from "../../lib/todos/labels.ts";
+import { MAX_DRAG_DEPTH, planMove, siblingIndices, withSortOrders } from "../../lib/todos/ordering.ts";
 import type { AppEvent } from "../../shared/messages.ts";
 import type { AppError } from "../../shared/result.ts";
 import { CREDIT, ERROR_TEXT, S } from "../../shared/strings.ts";
@@ -10,6 +11,7 @@ import { currentList } from "../store.ts";
 import type { State, Store } from "../store.ts";
 import { clear, h } from "./dom.ts";
 import { icon } from "./icons.ts";
+import { createRowDrag } from "./row-drag.ts";
 import { createListForm, ctaButton, skeleton, stateView } from "./states.ts";
 import { createToasts } from "./toast.ts";
 import { createTodoEditor } from "./todo-editor.ts";
@@ -143,6 +145,9 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
   let creatingList = false;
   let focusOnReady = false;
   let newListOpen = false;
+  /** True while sort-order writes from a drop are in flight; loads wait until they finish. */
+  let reordering = false;
+  let loadAfterReorder = false;
 
   const switcherDot = h("span", { class: "dot" });
   const switcherName = h("span", { class: "name" });
@@ -202,6 +207,8 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
 
   const canWrite = (): boolean => canWriteIn(store.get());
 
+  const isBusy = (t: Todo): boolean => isPending(t) || toggling.has(t.href);
+
   const setMenu = (open: boolean): void => {
     if (!open) newListOpen = false;
     store.set({ menuOpen: open });
@@ -240,6 +247,10 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
   async function loadTodos(force: boolean): Promise<void> {
     const listHref = store.get().currentListHref;
     if (listHref === undefined) return;
+    if (reordering) {
+      loadAfterReorder = true;
+      return;
+    }
     store.set({ syncing: true });
     const res = await call("todos.get", { listHref, force });
     if (store.get().currentListHref !== listHref) return;
@@ -468,6 +479,42 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
     });
   };
 
+  /** Moves a to-do among its siblings by writing X-APPLE-SORT-ORDER, optimistically. */
+  const reorder = async (siblings: readonly Todo[], from: number, to: number): Promise<void> => {
+    const updates = planMove(siblings, from, to);
+    if (updates.length === 0 || reordering || !canWrite() || siblings.some((t) => isBusy(t))) return;
+    const before = new Map(siblings.map((t) => [t.href, t]));
+    reordering = true;
+    store.set({ todos: withSortOrders(store.get().todos, updates) });
+    const results = await Promise.all(
+      updates.map(async (u) => {
+        const t = before.get(u.href);
+        return t === undefined
+          ? undefined
+          : call("todo.update", { href: t.href, etag: t.etag, patch: { sortOrder: u.sortOrder } });
+      }),
+    );
+    reordering = false;
+    const saved = new Map<string, Todo>();
+    for (const r of results) if (r?.ok === true) saved.set(r.data.href, r.data);
+    const failure = results.flatMap((r) => (r === undefined || r.ok ? [] : [r.error]))[0];
+    // Saved items take the server's copy; failed ones go back to how they were.
+    store.set({ todos: store.get().todos.map((t) => saved.get(t.href) ?? before.get(t.href) ?? t) });
+    const reload = loadAfterReorder;
+    loadAfterReorder = false;
+    if (failure !== undefined) onWriteError(failure);
+    else if (reload) void loadTodos(false);
+  };
+
+  const drag = createRowDrag({
+    scroller: body,
+    host: el,
+    onDrop: (siblings, from, to) => void reorder(siblings, from, to),
+    onEnd: () => {
+      render();
+    },
+  });
+
   const openEditor = (t: Todo): void => {
     if (isPending(t) || editor?.href === t.href) return;
     closeEditor();
@@ -588,9 +635,15 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
         )
       : h("h3", { class: "section-header", id: headerId }, label);
     const visible = expanded ? (isCompleted ? rows.slice(0, st.completedLimit) : rows) : [];
-    const items = visible.map((r) => {
+    const sortable = writable && !isCompleted && !reordering;
+    const canDrag = (i: number): boolean => {
+      const sibs = siblingIndices(visible, i);
+      return sibs.length > 1 && sibs.every((k) => visible[k] !== undefined && !isBusy(visible[k].todo));
+    };
+    const items = visible.map((r, i) => {
       if (editor?.href === r.todo.href) return editor.el;
       const tg = toggling.get(r.todo.href);
+      const draggable = sortable && r.depth <= MAX_DRAG_DEPTH && canDrag(i);
       return renderRow(r.todo, {
         now,
         timeZone,
@@ -601,6 +654,11 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
         onToggle: (t) => void toggleTodo(t),
         onEdit: openEditor,
         onDelete: (t) => void deleteTodo(t),
+        onDragStart: draggable
+          ? (e, handle) => {
+              drag.start(e, handle, visible, i);
+            }
+          : undefined,
       });
     });
     const ul = h("ul", { class: "rows", role: "list", "aria-labelledby": headerId }, items);
@@ -679,9 +737,12 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
         : []),
     );
 
-    const focus = captureFocus();
-    body.replaceChildren(...bodyView(st));
-    restoreFocus(focus);
+    // A drag keeps references to the rows it moves; the drag's end renders again.
+    if (!drag.active()) {
+      const focus = captureFocus();
+      body.replaceChildren(...bodyView(st));
+      restoreFocus(focus);
+    }
     footer.replaceChildren(...footerView(st, onRetry));
     maybeFocusContent();
   }
@@ -750,6 +811,7 @@ export function createPanel(store: Store, hooks: PanelHooks): Panel {
     },
     close: () => {
       if (!store.get().open) return;
+      drag.cancel();
       closeEditor();
       store.set({ open: false, menuOpen: false });
       stopPolling();

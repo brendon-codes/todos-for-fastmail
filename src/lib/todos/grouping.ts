@@ -34,8 +34,18 @@ function priorityRank(p: number): number {
   return p === 0 ? 10 : p;
 }
 
+/** Manually ordered to-dos (X-APPLE-SORT-ORDER) come first, by that order; ties and the rest use `fallback`. */
+function compareSortOrder(a: Todo, b: Todo): number {
+  if (a.sortOrder === b.sortOrder) return 0;
+  if (a.sortOrder === undefined) return 1;
+  if (b.sortOrder === undefined) return -1;
+  return a.sortOrder < b.sortOrder ? -1 : 1;
+}
+
 export function compareOpen(timeZone: string): (a: Todo, b: Todo) => number {
   return (a, b) => {
+    const manual = compareSortOrder(a, b);
+    if (manual !== 0) return manual;
     const da = a.due ? dateValueInstant(a.due, timeZone) : Number.POSITIVE_INFINITY;
     const db = b.due ? dateValueInstant(b.due, timeZone) : Number.POSITIVE_INFINITY;
     if (da !== db) return da < db ? -1 : 1;

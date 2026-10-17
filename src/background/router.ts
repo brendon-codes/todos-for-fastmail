@@ -94,7 +94,7 @@ function priority(v: unknown): DraftPriority {
 }
 
 /** Fields shared by drafts and patches; absent keys stay absent. */
-function commonFields(o: Obj): Omit<TodoPatch, "summary" | "completed"> {
+function commonFields(o: Obj): Omit<TodoPatch, "summary" | "completed" | "sortOrder"> {
   const description = optStr(o, "description", LIMITS.description);
   const due = o["due"];
   const prio = o["priority"];
@@ -110,14 +110,21 @@ function parseDraft(v: unknown): TodoDraft {
   return { summary: str(o, "summary", LIMITS.summary, { nonEmpty: true }), ...commonFields(o) };
 }
 
+function sortOrderOf(v: unknown): number {
+  if (typeof v === "number" && Number.isSafeInteger(v)) return v;
+  throw invalid("bad sortOrder");
+}
+
 function parsePatch(v: unknown): TodoPatch {
   const o = obj(v, "patch");
   const summary = optStr(o, "summary", LIMITS.summary);
   const completed = bool(o, "completed");
+  const sortOrder = o["sortOrder"];
   return {
     ...(summary === undefined ? {} : { summary }),
     ...commonFields(o),
     ...(completed === undefined ? {} : { completed }),
+    ...(sortOrder === undefined ? {} : { sortOrder: sortOrderOf(sortOrder) }),
   };
 }
 

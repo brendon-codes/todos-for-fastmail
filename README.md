@@ -131,8 +131,10 @@ remain.
 ## Limitations
 
 - Recurring to-dos are shown and can be edited, but can't be marked complete yet.
-- Not yet supported: creating subtasks, moving to-dos between lists, manual ordering, renaming or
-  deleting lists, categories, search, reminders, natural-language dates, offline edits, and
+- Drag to-dos by the handle at the left of each row to reorder them within a section, among
+  to-dos with the same parent. The order is saved as `X-APPLE-SORT-ORDER`, which Apple Reminders
+  and Tasks.org also use, and ordered to-dos come before unordered ones in each section.
+- Not yet supported: creating subtasks, moving to-dos between lists, renaming or deleting lists, categories, search, reminders, natural-language dates, offline edits, and
   browsers other than Chromium-based ones.
 - The To Dos tab depends on the structure of Fastmail's sidebar. If Fastmail changes it, the tab
   may stop appearing until the extension is updated (all of that code is in

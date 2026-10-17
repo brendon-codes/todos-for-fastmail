@@ -50,6 +50,8 @@ export interface TodoPatch {
   readonly due?: DateValue | null;
   readonly priority?: DraftPriority;
   readonly completed?: boolean;
+  /** X-APPLE-SORT-ORDER, an integer; lower sorts first. */
+  readonly sortOrder?: number;
 }
 
 export interface TaskList {

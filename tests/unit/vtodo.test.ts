@@ -200,6 +200,15 @@ describe("applyTodoPatch", () => {
     expect(t.props.map((p) => p.name).slice(0, 3)).toEqual(["UID", "DTSTAMP", "SUMMARY"]);
   });
 
+  test("sortOrder writes X-APPLE-SORT-ORDER as an integer", () => {
+    const first = applyTodoPatch(base, { sortOrder: 1500 }, NOW);
+    const t = todoOf(first);
+    expect(getProp(t, "X-APPLE-SORT-ORDER")?.value).toBe("1500");
+    expect(getProp(t, "SUMMARY")?.value).toBe("Old");
+    const moved = todoOf(applyTodoPatch(first, { sortOrder: -3 }, NOW));
+    expect(moved.props.filter((p) => p.name === "X-APPLE-SORT-ORDER").map((p) => p.value)).toEqual(["-3"]);
+  });
+
   test("does not add SEQUENCE when absent", () => {
     const out = applyTodoPatch(v(["UID:x"]), { summary: "a" }, NOW);
     expect(getProp(todoOf(out), "SEQUENCE")).toBeUndefined();

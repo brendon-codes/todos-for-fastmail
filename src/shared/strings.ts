@@ -38,6 +38,7 @@ export const S = {
   hasNotes: "Has notes",
   markComplete: "Mark complete",
   markIncomplete: "Mark incomplete",
+  dragToReorder: "Drag to reorder",
   sections: {
     overdue: "Overdue",
     today: "Today",

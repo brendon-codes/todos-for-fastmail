@@ -417,6 +417,56 @@ select {
 .prio-low {
   color: var(--fmt-info-fg);
 }
+.drag-handle {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 20px;
+  margin: 0 -12px;
+  color: var(--fmt-fg-vsubtle);
+  cursor: grab;
+  touch-action: none;
+  visibility: hidden;
+}
+.drag-handle .icon {
+  stroke-width: 2.5;
+}
+.drag-handle:hover {
+  color: var(--fmt-fg-subtle);
+}
+.row:hover .drag-handle {
+  visibility: visible;
+}
+@media (hover: none) {
+  .drag-handle {
+    visibility: visible;
+  }
+}
+.panel.dragging,
+.panel.dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+.panel.dragging .row:hover:not(.drag-source) {
+  background: none;
+}
+.panel.dragging .row:not(.drag-source) .drag-handle,
+.panel.dragging .row:not(.drag-source) .row-actions {
+  visibility: hidden;
+}
+.panel.dragging .row:not(.drag-source) {
+  transition: transform 150ms ease;
+}
+.row.drag-source {
+  z-index: 1;
+  background: var(--fmt-bg);
+  box-shadow: var(--fmt-shadow);
+}
+.row.drag-source .drag-handle {
+  visibility: visible;
+}
 .row-actions {
   display: flex;
   gap: 2px;

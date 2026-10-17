@@ -96,6 +96,16 @@ describe("groupTodos", () => {
     expect(s.find((q) => q.id === "completed")?.rows.map((r) => r.todo.summary)).toEqual(["c2", "c1", "c0", "c3"]);
   });
 
+  test("manual sort order comes first and wins over due and priority", () => {
+    const a = todo({ summary: "a", due: date("2026-10-18"), priority: 1 });
+    const b = todo({ summary: "b", due: date("2026-10-25"), sortOrder: 2000 });
+    const c = todo({ summary: "c", due: date("2026-10-30"), sortOrder: -5 });
+    const d = todo({ summary: "d", due: date("2026-10-17") });
+    const e = todo({ summary: "e", due: date("2026-10-20"), sortOrder: 2000, priority: 1 });
+    const s = groupTodos([a, b, c, d, e], now, tz);
+    expect(s.find((q) => q.id === "upcoming")?.rows.map((r) => r.todo.summary)).toEqual(["c", "e", "b", "d", "a"]);
+  });
+
   test("children follow parents in the same section; orphans and cycles are top-level", () => {
     const p = todo({ uid: "P", summary: "parent" });
     const c = todo({ uid: "C", summary: "child", parentUid: "P" });

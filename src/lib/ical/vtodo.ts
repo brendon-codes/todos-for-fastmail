@@ -210,13 +210,16 @@ export function applyTodoPatch(ics: string, patch: TodoPatch, now: number): stri
   const cal = parseIcs(ics);
   const master = findMasterTodo(cal);
   if (!master) throw appFailure("PROTOCOL", "Resource has no VTODO");
-  const { summary, description, due, priority, completed } = patch;
+  const { summary, description, due, priority, completed, sortOrder } = patch;
   const edits: readonly Edit[] = [
     ...(summary === undefined ? [] : [(t: Component) => setProp(t, textProp("SUMMARY", summary))]),
     ...(description === undefined ? [] : [setDescription(description)]),
     ...(due === undefined ? [] : [setDue(due)]),
     ...(priority === undefined ? [] : [setPriority(priority)]),
     ...(completed === undefined ? [] : [setCompleted(completed, now)]),
+    ...(sortOrder === undefined
+      ? []
+      : [(t: Component) => setProp(t, plainProp("X-APPLE-SORT-ORDER", String(Math.trunc(sortOrder))))]),
     (t) => setProp(t, stampProp("DTSTAMP", now)),
     (t) => setProp(t, stampProp("LAST-MODIFIED", now)),
     bumpSequence,

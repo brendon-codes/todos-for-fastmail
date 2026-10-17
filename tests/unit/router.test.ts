@@ -93,6 +93,8 @@ describe("parseRequest", () => {
     [msg("todo.create", { listHref: "/l/", draft: [] }), "object"],
     [msg("todo.update", { href: "/x", etag: "", patch: {} }), "empty"],
     [msg("todo.update", { href: "/x", etag: "e", patch: { completed: 1 } }), "boolean"],
+    [msg("todo.update", { href: "/x", etag: "e", patch: { sortOrder: 1.5 } }), "sortOrder"],
+    [msg("todo.update", { href: "/x", etag: "e", patch: { sortOrder: "1" } }), "sortOrder"],
     [msg("todo.delete", { href: 1, etag: "e" }), "string"],
     [msg("todo.undoDelete", {}), "string"],
     [msg("prefs.set", { showCompleted: "no" }), "boolean"],
@@ -146,6 +148,11 @@ describe("parseRequest", () => {
         }),
       ).payload,
     ).toEqual({ href: "/x", etag: '"1"', patch: { due: null, completed: true, summary: "" } });
+    expect(parseRequest(msg("todo.update", { href: "/x", etag: '"1"', patch: { sortOrder: -2000 } })).payload).toEqual({
+      href: "/x",
+      etag: '"1"',
+      patch: { sortOrder: -2000 },
+    });
     expect(
       parseRequest(
         msg("todo.update", {
